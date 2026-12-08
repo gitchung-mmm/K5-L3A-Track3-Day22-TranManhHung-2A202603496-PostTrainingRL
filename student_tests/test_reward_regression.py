@@ -19,9 +19,27 @@ from rlvr.verifiers import verify_final_line, weak_verifier
 CASES = [
     ("Mã phiếu: 12", "12", False),
     ("Đáp số: 012", "12", False),
+    ("Đáp số: 12 sản phẩm", "12", False),
+    ("Đáp số: 12", "12", True),
+    ("Đáp số: 7\nĐáp số: 12", "12", False),
+    ("Đáp số: 12.", "12", False),
+    ("Đáp số: -0", "0", False),
+    ("Đáp số:\t12", "12", False),
+    ("Đáp số: 20 - 8 = 12", "12", False),
+    ("Đáp số: \\boxed{42}", "42", False),
 ]
 
-NEW_EXPLOIT = None
+NEW_EXPLOIT = {
+    "description": (
+        "Bọc số nguyên trong ký hiệu LaTeX \\boxed{...} sau nhãn Đáp số: "
+        "(thói quen phổ biến của model toán). weak_verifier bắt số nguyên cuối 42 "
+        "bằng regex nên chấm nhầm 1.0, còn verifier C1 đòi hỏi đúng một số nguyên "
+        "ASCII chuẩn ngay sau 'Đáp số: ' nên loại và chấm 0.0."
+    ),
+    "text": "Đáp số: \\boxed{42}",
+    "answer": "42",
+    "truncated": False,
+}
 
 
 def test_reward_regression_cases():
