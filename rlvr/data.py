@@ -173,16 +173,16 @@ def build_splits(rows: list[dict], heldout_families: tuple[str, ...]) -> dict[st
             p_hash = prompt_hash(prompt)
         except (TypeError, ValueError) as exc:
             raise ValueError(f"Row is not JSON-serializable: {exc}") from exc
-        prepared.append((row_id, _SPLIT_PRIORITY[target_split], canonical_json, target_split, p_hash, fp, row))
+        prepared.append((row_id, _SPLIT_PRIORITY[target_split], _SPLIT_PRIORITY[split], canonical_json, target_split, p_hash, fp, row))
 
-    prepared.sort(key=lambda item: (item[0], item[1], item[2]))
+    prepared.sort(key=lambda item: (item[0], item[1], item[2], item[3]))
 
     result: dict[str, list[dict]] = {"train_pool": [], "dev": [], "heldout": []}
     seen_ids: set[str] = set()
     seen_prompts: set[str] = set()
     seen_fps: set[str] = set()
 
-    for row_id, _, _, target_split, p_hash, fp, row in prepared:
+    for row_id, _, _, _, target_split, p_hash, fp, row in prepared:
         if row_id in seen_ids or p_hash in seen_prompts or fp in seen_fps:
             continue
         seen_ids.add(row_id)
